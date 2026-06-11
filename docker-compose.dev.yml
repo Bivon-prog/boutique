@@ -1,0 +1,88 @@
+version: '3.8'
+
+services:
+  # Backend API service (development)
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: boutique-backend-dev
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+      - PORT=3000
+      - DB_PATH=/data/boutique.db
+      - UPLOADS_DIR=/uploads
+      # M-Pesa sandbox configuration
+      - MPESA_CONSUMER_KEY=${MPESA_CONSUMER_KEY}
+      - MPESA_CONSUMER_SECRET=${MPESA_CONSUMER_SECRET}
+      - MPESA_SHORTCODE=${MPESA_SHORTCODE}
+      - MPESA_PASSKEY=${MPESA_PASSKEY}
+      - MPESA_CALLBACK_URL=http://host.docker.internal:3000/api/payments/mpesa-callback
+      - MPESA_ENV=sandbox
+      - JWT_SECRET=dev_jwt_secret_change_in_production
+      - BASE_URL=http://localhost:3000
+    volumes:
+      - boutique_data_dev:/data
+      - boutique_uploads_dev:/uploads
+      - ./backend:/app/backend
+      - ./.env:/app/backend/.env:ro
+    networks:
+      - boutique-network-dev
+    restart: unless-stopped
+    command: sh -c "npm install && node --experimental-sqlite index.js"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  # Frontend service (development)
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: boutique-frontend-dev
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ./frontend:/app/frontend
+    networks:
+      - boutique-network-dev
+    depends_on:
+      - backend
+    restart: unless-stopped
+    command: sh -c "npm install && serve -s public -p 3001"
+
+  # Database viewer (optional)
+  db-viewer:
+    image: lscr.io/linuxserver/sqlitebrowser:latest
+    container_name: boutique-db-viewer
+    ports:
+      - "3002:3000"
+    volumes:
+      - boutique_data_dev:/data
+    networks:
+      - boutique-network-dev
+    restart: unless-stopped
+
+  # Mailhog for email testing (optional)
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: boutique-mailhog
+    ports:
+      - "8025:8025"  # Web UI
+      - "1025:1025"  # SMTP server
+    networks:
+      - boutique-network-dev
+    restart: unless-stopped
+
+volumes:
+  boutique_data_dev:
+    driver: local
+  boutique_uploads_dev:
+    driver: local
+
+networks:
+  boutique-network-dev:
+    driver: bridge

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Boutique - My Orders</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/index.html" class="brand">GtecnoBoutique</a>
+    <div class="nav-right">
+      <a href="/index.html" class="btn-outline btn-sm">Back to Shop</a>
+      <span id="navGreeting" class="user-greeting hidden"></span>
+      <a id="navAdminLink" href="/admin/dashboard.html" class="btn-secondary btn-sm hidden">Admin</a>
+      <a id="navOrdersLink" href="/orders.html" class="btn-secondary btn-sm hidden">My Orders</a>
+      <button id="navLogoutBtn" class="btn-outline btn-sm hidden">Logout</button>
+      <a id="navLoginLink" href="/login.html" class="btn-primary btn-sm hidden">Login</a>
+    </div>
+  </nav>
+
+  <main class="container orders-page">
+    <div class="page-header">
+      <h1>My Orders</h1>
+      <a href="/index.html" class="btn-primary btn-sm">Continue Shopping</a>
+    </div>
+    <div id="ordersError" class="alert alert-error hidden"></div>
+    <div id="ordersList"></div>
+    <div id="emptyState" class="empty-state hidden">
+      <div class="empty-state-icon">&#128230;</div>
+      <h3>No orders yet</h3>
+      <p>You haven't placed any orders. Start shopping!</p>
+      <a href="/index.html" class="btn-primary" style="margin-top:1rem;">Browse Products</a>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span class="brand">GtecnoBoutique</span>
+      <span>&copy; 2025 GtecnoBoutique. All rights reserved.</span>
+    </div>
+  </footer>
+
+  <script src="/js/nav.js"></script>
+  <script>
+    const ordersList = document.getElementById('ordersList');
+    const emptyState = document.getElementById('emptyState');
+    const ordersError = document.getElementById('ordersError');
+    let orders = [];
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;',
+      }[char]));
+    }
+
+    function moneyKES(value) {
+      return Math.ceil(Number(value || 0)).toLocaleString();
+    }
+
+    function showError(message) {
+      ordersError.textContent = message;
+      ordersError.classList.remove('hidden');
+    }
+
+    function hideError() {
+      ordersError.classList.add('hidden');
+      ordersError.textContent = '';
+    }
+
+    function orderTotalKES(order) {
+      if (order.total_kes) return order.total_kes;
+      return Number(order.total || 0) * 130;
+    }
+
+    function renderOrders() {
+      ordersList.innerHTML = '';
+      emptyState.classList.toggle('hidden', orders.length > 0);
+
+      if (!orders.length) return;
+
+      orders.forEach(order => {
+        const isPending = order.status === 'pending';
+        const canEdit = isPending && !order.mpesa_checkout_id;
+        const date = new Date(order.created_at * 1000).toLocaleDateString('en-KE', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric',
+        });
+        const card = document.createElement('div');
+        card.className = 'order-card';
+        card.innerHTML = `
+          <div class="order-meta">
+            <span class="order-id">Order #${order.id}</span>
+            <span class="status-badge status-${escapeHtml(order.status)}">${escapeHtml(order.status)}</span>
+            <span class="order-amount">KES ${moneyKES(orderTotalKES(order))}</span>
+            <span class="order-date">${date}</span>
+          </div>
+          ${order.shipping_address ? `<p class="order-shipping">${escapeHtml(order.shipping_address)}</p>` : ''}
+          <ul class="order-items">
+            ${order.items.map(item => `
+              <li>
+                <span>
+                  ${escapeHtml(item.name)} x ${item.quantity}
+                  ${item.size ? ` <span class="order-size-tag">Size: ${escapeHtml(item.size)}</span>` : ''}
+                  ${item.color ? ` <span class="order-color-tag">Color: ${escapeHtml(item.color)}</span>` : ''}
+                </span>
+                <span class="order-item-actions">
+                  <span>KES ${moneyKES(Number(item.unit_price) * Number(item.quantity) * 130)}</span>
+                  ${canEdit ? `
+                    <button
+                      type="button"
+                      class="order-remove-btn"
+                      data-order-id="${order.id}"
+                      data-item-id="${item.id}"
+                      aria-label="Remove ${escapeHtml(item.name)} from order ${order.id}"
+                    >Remove</button>
+                  ` : ''}
+                </span>
+              </li>
+            `).join('')}
+          </ul>
+        `;
+        ordersList.appendChild(card);
+      });
+    }
+
+    async function loadOrders() {
+      hideError();
+      const data = await fetch('/api/orders/my', { credentials: 'include' }).then(r => r.json());
+      orders = data.orders || [];
+      renderOrders();
+    }
+
+    async function removeOrderItem(button) {
+      hideError();
+      const { orderId, itemId } = button.dataset;
+      button.disabled = true;
+      button.textContent = 'Removing...';
+
+      try {
+        const res = await fetch(`/api/orders/${orderId}/items/${itemId}`, {
+          method: 'DELETE',
+          credentials: 'include',
+        });
+        const data = await res.json();
+
+        if (!res.ok || data.error) {
+          throw new Error(data.error || 'Could not remove item.');
+        }
+
+        await loadOrders();
+      } catch (err) {
+        button.disabled = false;
+        button.textContent = 'Remove';
+        showError(err.message || 'Could not remove item.');
+      }
+    }
+
+    ordersList.addEventListener('click', event => {
+      const button = event.target.closest('.order-remove-btn');
+      if (button) removeOrderItem(button);
+    });
+
+    (async () => {
+      const res = await fetch('/api/auth/me', { credentials: 'include' });
+      if (!res.ok) return (location.href = '/login.html');
+      await loadOrders();
+    })();
+  </script>
+</body>
+</html>

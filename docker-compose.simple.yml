@@ -1,0 +1,21 @@
+version: '3.8'
+
+services:
+  boutique:
+    build:
+      context: .
+      dockerfile: Dockerfile.simple
+    container_name: boutique-simple
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - DB_PATH=./data/boutique.db
+      - UPLOADS_DIR=./uploads
+      - JWT_SECRET=dev_jwt_secret_change_in_production
+      - BASE_URL=http://localhost:3000
+    volumes:
+      - ./data:/app/data
+      - ./uploads:/app/uploads
+    restart: unless-stopped

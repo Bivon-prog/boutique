@@ -1,0 +1,12 @@
+{
+  "name": "boutique",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Boutique e-commerce website",
+  "scripts": {
+    "start": "npm --prefix backend start",
+    "dev": "npm --prefix backend run dev",
+    "install:backend": "npm --prefix backend install",
+    "seed": "npm --prefix backend run seed"
+  }
+}
