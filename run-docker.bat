@@ -1,5 +1,8 @@
 @echo off
-echo Starting Boutique E-commerce with Docker...
+echo ============================================
+echo Starting Boutique E-commerce in Docker...
+echo ============================================
+echo.
 
 REM Check if Docker is running
 docker info > nul 2>&1
@@ -10,25 +13,20 @@ if %errorlevel% neq 0 (
     exit /b 1
 )
 
-echo Building Docker image...
-docker-compose -f docker-simple.yml build
-
-echo Starting container...
-docker-compose -f docker-simple.yml up -d
+echo Building and starting containers...
+docker-compose up --build -d
 
 echo.
 echo ============================================
 echo ✅ Boutique is now running in Docker!
 echo.
 echo 📍 Access your application at:
-echo    Frontend: http://localhost:3000
-echo    API:      http://localhost:3000/api
-echo    Admin:    http://localhost:3000/admin/dashboard.html
+echo    Frontend: http://localhost:3001
+echo    API:      http://localhost:3001/api
+echo    Admin:    http://localhost:3001/admin/dashboard.html
 echo.
 echo 🔧 Useful commands:
-echo    View logs: docker-compose -f docker-simple.yml logs -f
-echo    Stop:      docker-compose -f docker-simple.yml down
-echo    Restart:   docker-compose -f docker-simple.yml restart
+echo    View logs: docker-compose logs -f
+echo    Stop:      docker-compose down
 echo ============================================
 echo.
-pause

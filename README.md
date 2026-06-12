@@ -1,7 +1,5 @@
 # Boutique E-commerce Website
 
-[![Netlify Status](https://api.netlify.com/api/v1/badges/2ead2bbb-3389-4725-bad6-76d179fe8e77/deploy-status)](https://app.netlify.com/projects/ggtecno/deploys)
-
 A complete e-commerce platform with M-Pesa payment integration, admin dashboard, and responsive design.
 
 ## Features
@@ -15,7 +13,6 @@ A complete e-commerce platform with M-Pesa payment integration, admin dashboard,
 - ✅ File uploads for product images
 - ✅ Email notifications
 - ✅ SQLite database with persistent storage
-- ✅ Docker support (optional)
 - ✅ Responsive design for mobile/desktop
 
 ## Project Structure
@@ -34,11 +31,10 @@ Boutique/
 │   ├── js/             # Frontend JavaScript
 │   └── css/            # Stylesheets
 ├── data/               # SQLite database files
-├── uploads/            # Uploaded product images
-└── scripts/            # Setup and run scripts
+└── uploads/            # Uploaded product images
 ```
 
-## Quick Start (Without Docker)
+## Quick Start
 
 ### 1. Setup Script (Recommended)
 ```bash
@@ -115,38 +111,6 @@ MPESA_ENV=sandbox
 
 **Note:** The application automatically formats phone numbers (07XXXXXXXX → 2547XXXXXXXX) and uses a valid callback URL for sandbox testing.
 
-## Docker Support
-
-### Prerequisites
-- Docker Desktop installed and running
-
-### Test Docker Setup
-```bash
-.\test-docker.bat
-```
-
-### Run with Docker (Simplified)
-```bash
-.\run-docker.bat
-```
-
-### Manual Docker Commands
-```bash
-# Build and run
-docker-compose -f docker-simple.yml up --build -d
-
-# View logs
-docker-compose -f docker-simple.yml logs -f
-
-# Stop
-docker-compose -f docker-simple.yml down
-```
-
-### Troubleshooting Docker
-1. **Docker Desktop not running:** Check system tray, start Docker Desktop
-2. **Port conflicts:** Stop any server running on port 3000
-3. **Read-only file system error:** Restart Docker Desktop or check permissions
-
 ## API Endpoints
 
 ### Authentication
@@ -222,14 +186,6 @@ The SQLite database includes:
 
 ## Deployment
 
-### Netlify (Frontend Only)
-The static frontend can be deployed to Netlify:
-```bash
-# Netlify configuration in netlify.toml
-[build]
-  publish = "frontend/public"
-```
-
 ### Full Deployment
 For production, consider:
 1. Using PostgreSQL/MySQL instead of SQLite
@@ -242,7 +198,6 @@ For production, consider:
 
 For issues with:
 - M-Pesa payments: Check `.env` configuration and use test credentials
-- Docker: Run `.\test-docker.bat` first
 - Server: Check logs in terminal output
 - Database: Ensure `data/` directory exists and is writable
 

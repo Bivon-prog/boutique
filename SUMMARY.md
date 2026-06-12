@@ -4,7 +4,6 @@
 
 The Boutique e-commerce website is fully functional with:
 - ✅ M-Pesa payment integration working
-- ✅ Docker setup available (with known Docker Desktop issue)
 - ✅ Local server setup working perfectly
 - ✅ All features operational
 
@@ -24,16 +23,11 @@ The Boutique e-commerce website is fully functional with:
 - Frontend configured to access `http://localhost:3000`
 - API endpoints working correctly
 
-### 3. Docker Setup ✅
-**Problem:** "read-only file system" error during Docker build
-**Solution:**
-- Created multiple Docker configurations
-- Provided fallback local server setup
-- Docker files available for when Docker Desktop issue is resolved
+
 
 ## How to Run the Application
 
-### Option 1: Local Server (Recommended - Working)
+### Local Server Setup
 ```bash
 # Step 1: Run setup script
 .\setup.bat
@@ -41,16 +35,7 @@ The Boutique e-commerce website is fully functional with:
 # Step 2: Start server
 .\start-server.bat
 
-# Step 3: Access at http://localhost:3000
-```
-
-### Option 2: Docker (If Docker Desktop works)
-```bash
-# Test Docker first
-.\test-docker.bat
-
-# Run with Docker
-.\run-docker.bat
+# Step 3: Access at http://localhost:3001
 ```
 
 ## Test Credentials
@@ -106,19 +91,9 @@ The Boutique e-commerce website is fully functional with:
 - `.env` - Environment configuration
 - `.env.example` - Environment template
 
-### Docker Setup
-- `Dockerfile` - Main container definition
-- `Dockerfile.simple` - Simplified container
-- `docker-simple.yml` - Simplified Docker Compose
-- `docker-compose.simple.yml` - Alternative simple setup
-- `run-docker.bat` - Docker run script
-- `test-docker.bat` - Docker test script
-
 ### Setup Scripts
 - `setup.bat` - Complete setup script
 - `start-server.bat` - Server startup script
-- `test-mpesa.bat` - M-Pesa test script
-- `run-simple.bat` - Simple Docker run script
 
 ### Documentation
 - `README.md` - Comprehensive documentation
@@ -138,10 +113,7 @@ The Boutique e-commerce website is fully functional with:
 3. Ensure port 3000 is free
 4. Check `data/` directory exists
 
-### If Docker has issues:
-1. Restart Docker Desktop
-2. Run `.\test-docker.bat` to diagnose
-3. Use local server option instead
+
 
 ## Next Steps (Optional)
 

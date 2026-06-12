@@ -1,33 +1,32 @@
-# Use a specific Node.js version for stability
-FROM node:18-alpine
+FROM node:22-slim
 
+# Set working directory
 WORKDIR /app
 
-# Set environment variables
-ENV PORT=3000 \
-    NODE_ENV=production \
-    DB_PATH=/app/data/boutique.db \
-    UPLOADS_DIR=/app/uploads
+# Copy root package files
+COPY package.json ./
 
-# Copy package files first for better caching
-COPY backend/package*.json ./backend/
+# Copy backend package files
+COPY backend/package.json backend/package-lock.json ./backend/
 
 # Install backend dependencies
-RUN cd backend && npm ci --only=production
+RUN npm run install:backend --omit=dev
 
-# Copy application code
-COPY backend ./backend
-COPY frontend ./frontend
+# Copy the rest of the application
+COPY backend/ ./backend/
+COPY frontend/ ./frontend/
 
-# Create necessary directories
-RUN mkdir -p /app/data /app/uploads
-
-# Expose port
+# Expose port (default Express port is 3000)
 EXPOSE 3000
 
-# Simple health check
-HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-  CMD wget --no-verbose --tries=1 --spider http://localhost:3000/api/products || exit 1
+# Set environment variables default
+ENV PORT=3000
+ENV NODE_ENV=production
+ENV DB_PATH=/app/data/boutique.db
+ENV UPLOADS_DIR=/app/uploads
 
-# Start the application
-CMD ["node", "--experimental-sqlite", "backend/index.js"]
+# Create directories for persistent data
+RUN mkdir -p /app/data /app/uploads
+
+# Run startup script
+CMD ["npm", "start"]
